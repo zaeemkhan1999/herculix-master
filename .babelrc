@@ -1,0 +1,27 @@
+{
+  "presets": ["babel-preset-expo"],
+  "plugins": [
+    ["module-resolver", {
+      "alias": {
+        "ws": "./src/shims/empty.js",
+        "stream": "./src/shims/empty.js",
+        "buffer": "./src/shims/buffer.js",
+        "crypto": "./src/shims/empty.js",
+        "util": "./src/shims/util.js",
+        "events": "./src/shims/events.js",
+        "process": "./src/shims/process.js",
+        "path": "./src/shims/empty.js",
+        "fs": "./src/shims/empty.js",
+        "os": "./src/shims/empty.js",
+        "url": "./src/shims/empty.js",
+        "querystring": "./src/shims/empty.js",
+        "http": "./src/shims/empty.js",
+        "https": "./src/shims/empty.js",
+        "net": "./src/shims/empty.js",
+        "tls": "./src/shims/empty.js",
+        "zlib": "./src/shims/empty.js",
+        "assert": "./src/shims/empty.js"
+      }
+    }]
+  ]
+}

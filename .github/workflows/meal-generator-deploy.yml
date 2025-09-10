@@ -1,0 +1,64 @@
+name: Deploy Meal Generator
+
+on:
+  push:
+    branches:
+      - main
+      - feat/meal-generator-backend-rewrite
+    paths:
+      - 'supabase/functions/meal-generator/**'
+      - 'supabase/migrations/**'
+      - '.github/workflows/meal-generator-deploy.yml'
+  pull_request:
+    paths:
+      - 'supabase/functions/meal-generator/**'
+      - 'supabase/migrations/**'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Setup Deno
+        uses: denoland/setup-deno@v1
+        with:
+          deno-version: v1.x
+      
+      - name: Run tests
+        run: |
+          cd supabase/functions/meal-generator
+          deno test --allow-read --allow-env
+      
+      - name: Type check
+        run: |
+          cd supabase/functions/meal-generator
+          deno check index.ts
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feat/meal-generator-backend-rewrite'
+    
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      
+      - name: Deploy Edge Function
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+        run: |
+          supabase functions deploy meal-generator --project-ref $SUPABASE_PROJECT_ID
+      
+      - name: Run migrations
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          supabase db push --project-ref $SUPABASE_PROJECT_ID
